@@ -1,49 +1,29 @@
 # Credit Card Fraud Detection
 
-XGBoost classification model on 284,807 real-world transactions with extreme class imbalance (0.17% fraud rate).
-
-**Results:** F1 Score 0.86 · AUC-ROC 0.97 · Detected 82/98 fraudulent transactions
-
----
-
-## The Problem
-
-A naive model predicting "legitimate" for every transaction gets 99.83% accuracy — and catches zero fraud. Standard accuracy is useless here. The real challenge is building something that actually finds the 0.17%.
-
----
-
-## Approach
-
-- Handled class imbalance via XGBoost class weighting and SMOTE
-- Evaluated 6 model configurations across Logistic Regression, Random Forest, and Gradient Boosting
-- Used stratified splits to preserve class distribution across train/test sets
-- Applied SHAP values for full model explainability — identifying which features drive fraud predictions
-
----
+Finding fraud in 284,807 card transactions, of which 0.17% are fraud. Calling everything legitimate scores 99.83% accuracy and catches nothing, so models are compared on F1 and recall instead.
 
 ## Results
 
-| Metric | Score |
-|--------|-------|
-| F1 Score | 0.86 |
-| AUC-ROC | 0.97 |
-| Fraud Detected | 82 / 98 |
+Test set: 56,962 transactions, 98 of them fraud.
 
----
+| Model | F1 | AUC-ROC |
+|---|---|---|
+| **XGBoost (class weights)** | **0.86** | **0.97** |
+| Random forest (SMOTE) | 0.84 | 0.97 |
+| Random forest (class weights) | 0.84 | 0.95 |
+| XGBoost (SMOTE) | 0.80 | 0.98 |
+| Logistic regression (class weights) | 0.11 | 0.97 |
+| Logistic regression (SMOTE) | 0.11 | 0.97 |
 
-## Stack
-
-`Python` `XGBoost` `Scikit-learn` `imbalanced-learn` `SHAP` `Pandas` `Matplotlib`
-
----
+The chosen model caught 82 of 98 frauds (84% recall, 88% precision). SHAP shows V14 matters most, then V17 and V12.
 
 ## Run it
 
 ```bash
-git clone https://github.com/hxxisq/credit-card-fraud-detection.git
-cd credit-card-fraud-detection
-pip install -r requirements.txt
-jupyter notebook Fraud_Detection_Notebook.ipynb
+git clone https://github.com/hxxisq/credit_card_fraud_detection.git
+cd credit_card_fraud_detection
+pip install pandas numpy matplotlib seaborn scikit-learn imbalanced-learn xgboost shap kagglehub jupyter
+jupyter notebook "Fraud Detection.ipynb"
 ```
 
-> Requires Kaggle API credentials to download the dataset. See [setup guide](https://www.kaggle.com/docs/api).
+The notebook downloads the [dataset](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) from Kaggle.
